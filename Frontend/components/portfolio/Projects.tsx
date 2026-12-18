@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { createPortal } from "react-dom"
 import useEmblaCarousel from "embla-carousel-react"
 import Image from "next/image"
@@ -71,6 +71,8 @@ export default function Projects({ initialProjects = [] }: { initialProjects?: P
   const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
+  const [currentSlide, setCurrentSlide] = useState(1)
+  const progressRef = useRef<HTMLSpanElement>(null)
   const revealRef = useScrollReveal<HTMLElement>()
   const liveDemoCount = projects.filter((p) => Boolean(p.demoUrl)).length
 
@@ -95,17 +97,38 @@ export default function Projects({ initialProjects = [] }: { initialProjects?: P
     }
   }, [])
 
+  const updateProgress = useCallback(() => {
+    if (!emblaApi) return
+    const progress = emblaApi.scrollProgress()
+    progressRef.current?.style.setProperty("--projects-progress", progress.toFixed(4))
+    const current = Math.min(
+      Math.max(projects.length, 1),
+      Math.max(1, Math.round(progress * Math.max(projects.length - 1, 0)) + 1)
+    )
+    setCurrentSlide((prev) => (prev === current ? prev : current))
+  }, [emblaApi, projects.length])
+
   const onSelect = useCallback(() => {
     if (!emblaApi) return
     setCanScrollPrev(emblaApi.canScrollPrev())
     setCanScrollNext(emblaApi.canScrollNext())
-  }, [emblaApi])
+    updateProgress()
+  }, [emblaApi, updateProgress])
 
   useEffect(() => {
     if (!emblaApi) return
+    const onScroll = () => updateProgress()
     emblaApi.on("select", onSelect)
+    emblaApi.on("reInit", onSelect)
+    emblaApi.on("scroll", onScroll)
     onSelect()
-  }, [emblaApi, onSelect])
+    updateProgress()
+    return () => {
+      emblaApi.off("select", onSelect)
+      emblaApi.off("reInit", onSelect)
+      emblaApi.off("scroll", onScroll)
+    }
+  }, [emblaApi, onSelect, updateProgress])
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi])
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi])
@@ -152,6 +175,21 @@ export default function Projects({ initialProjects = [] }: { initialProjects?: P
             onPrev={scrollPrev}
             onNext={scrollNext}
           />
+        </div>
+
+        <div className="projects-pagination">
+          <span
+            className="projects-counter"
+            aria-live="polite"
+            aria-label={`${t.projects.label[locale]} ${currentSlide} / ${projects.length}`}
+          >
+            <span className="projects-counter-current">{String(currentSlide).padStart(2, "0")}</span>
+            <span className="projects-counter-sep" aria-hidden="true">/</span>
+            <span>{String(projects.length).padStart(2, "0")}</span>
+          </span>
+          <div className="projects-progress" aria-hidden="true">
+            <span ref={progressRef} className="projects-progress-fill" />
+          </div>
         </div>
 
         <div className="projects-cta">
@@ -343,6 +381,7 @@ function ProjectMediaModal({
   const [zoomedShot, setZoomedShot] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [previousShot, setPreviousShot] = useState<ProjectMediaItem | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -353,15 +392,24 @@ function ProjectMediaModal({
   }, [videoIndex, tab])
 
   useEffect(() => {
+    if (!previousShot) return
+    const timer = window.setTimeout(() => setPreviousShot(null), 240)
+    return () => window.clearTimeout(timer)
+  }, [previousShot])
+
+  useEffect(() => {
     setZoomedShot(false)
   }, [shotIndex, videoIndex, tab])
 
   const goShot = useCallback(
     (next: number) => {
+      const clamped = Math.max(0, Math.min(screenshots.length - 1, next))
+      if (clamped === shotIndex) return
       setZoomedShot(false)
-      setShotIndex(Math.max(0, Math.min(screenshots.length - 1, next)))
+      setPreviousShot(screenshots[shotIndex] ?? null)
+      setShotIndex(clamped)
     },
-    [screenshots.length]
+    [screenshots, shotIndex]
   )
 
   const goVideo = useCallback(
@@ -472,9 +520,19 @@ function ProjectMediaModal({
                   aria-label={t.projects.media.zoom[locale]}
                   aria-pressed={zoomedShot}
                 >
+                  {previousShot && previousShot.url !== shot.url && (
+                    <img
+                      key={`previous-${previousShot.url}`}
+                      className="project-media-shot-prev"
+                      src={previousShot.url}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={shot.url}
+                    className="project-media-shot-current"
                     src={shot.url}
                     alt={`${title}: ${shot.label}`}
                     loading="lazy"

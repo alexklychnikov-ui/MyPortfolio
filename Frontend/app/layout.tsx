@@ -4,6 +4,7 @@ import { Manrope, Source_Sans_3 } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
 import {
+  brandThemeColor,
   githubProfileUrl,
   jobTitleRu,
   ogImagePath,
@@ -96,7 +97,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#050812',
+  themeColor: brandThemeColor,
   width: 'device-width',
   initialScale: 1,
 }

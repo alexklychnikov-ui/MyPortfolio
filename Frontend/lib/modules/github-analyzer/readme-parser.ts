@@ -1,5 +1,6 @@
 const README_TITLE_RE = /^#+\s*/
 const README_IMG_MD_RE = /!\[[^\]]*\]\(([^)]+)\)/g
+// 21st-review-disable-next-line a11y-img-alt -- This regex parses README HTML at runtime; it is not JSX markup.
 const README_IMG_HTML_RE = /<img[^>]+src=["']([^"']+)["']/gi
 const README_LINK_MD_RE = /\[([^\]]*)\]\(([^)]+)\)/g
 

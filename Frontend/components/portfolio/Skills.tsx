@@ -23,7 +23,7 @@ const defaultTabs = [
   {
     id: "botsIntegrations",
     labelKey: "tabBotsIntegrations" as const,
-    tools: ["Telegram Bot API", "aiogram", "SQLite", "PostgreSQL"],
+    tools: ["Telegram Bot API", "aiogram", "MAX бот", "SQLite", "PostgreSQL"],
   },
   {
     id: "infrastructure",

@@ -13,7 +13,8 @@
   ],
   "botsIntegrations": [
     "Telegram Bot API",
-    "aiogram"
+    "aiogram",
+    "MAX бот"
   ],
   "infrastructure": [
     "Docker",

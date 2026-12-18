@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useI18n } from "./i18n"
 
@@ -34,6 +34,7 @@ export default function TopUtilityBar({
 }) {
   const { locale, t } = useI18n()
   const [copied, setCopied] = useState(false)
+  const resetTimer = useRef<number | null>(null)
   const email = t.contact.email
   const telegramHref = resolveTelegramHref(
     telegramContactUrl,
@@ -41,12 +42,19 @@ export default function TopUtilityBar({
     t.contact.telegramUsername
   )
 
+  useEffect(() => {
+    return () => {
+      if (resetTimer.current) window.clearTimeout(resetTimer.current)
+    }
+  }, [])
+
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(email)
       setCopied(true)
       toast.success(t.utility.copied[locale])
-      window.setTimeout(() => setCopied(false), 1800)
+      if (resetTimer.current) window.clearTimeout(resetTimer.current)
+      resetTimer.current = window.setTimeout(() => setCopied(false), 1800)
     } catch {
       toast.error(t.utility.copyFailed[locale])
     }
@@ -91,9 +99,37 @@ export default function TopUtilityBar({
           type="button"
           className="top-utility-copy"
           onClick={copyEmail}
-          aria-label={t.utility.copyEmail[locale]}
+          aria-label={copied ? t.utility.copied[locale] : t.utility.copyEmail[locale]}
+          data-copied={copied ? "true" : "false"}
         >
-          {copied ? t.utility.copiedShort[locale] : t.utility.copy[locale]}
+          <span className="top-utility-copy-icons" aria-hidden="true">
+            <svg
+              className="top-utility-copy-icon top-utility-copy-icon-copy"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect width="10" height="10" x="8" y="8" rx="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <svg
+              className="top-utility-copy-icon top-utility-copy-icon-check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span key={copied ? "copied" : "copy"} className="top-utility-copy-label" aria-live="polite">
+            {copied ? t.utility.copiedShort[locale] : t.utility.copy[locale]}
+          </span>
         </button>
       </div>
     </div>

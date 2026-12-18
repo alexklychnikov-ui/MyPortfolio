@@ -73,77 +73,59 @@ export default function ModeratePage() {
   }
 
   return (
-    <div style={{ maxWidth: 640, margin: "40px auto", padding: 20, fontFamily: "system-ui" }}>
-      <h1 style={{ fontSize: 24, marginBottom: 16 }}>Модерация отзывов</h1>
-      <p style={{ color: "#666", marginBottom: 16 }}>
+    <div className="mx-auto my-10 max-w-[640px] p-5">
+      <h1 className="mb-4 text-2xl font-semibold">Модерация отзывов</h1>
+      <p className="mb-4 text-muted-foreground">
         Ключ хранится только в твоём браузере (localStorage). Страница не показывается в навигации сайта.
       </p>
 
-      <div style={{ marginBottom: 16, display: "flex", gap: 8, alignItems: "center" }}>
+      <div className="mb-4 flex items-center gap-2">
         <input
           type="password"
           placeholder="Ключ модерации (MODERATION_API_KEY)"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           onBlur={saveKey}
-          style={{ flex: 1, padding: "8px 12px", borderRadius: 6, border: "1px solid #ccc" }}
+          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
         <button
           type="button"
           onClick={loadPending}
           disabled={loading}
-          style={{ padding: "8px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Загрузка…" : "Загрузить на модерации"}
         </button>
       </div>
 
-      {error && <p style={{ color: "#b91c1c", marginBottom: 16 }}>{error}</p>}
+      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
 
       {pending.length === 0 && !loading && key && (
-        <p style={{ color: "#666" }}>Нет отзывов на модерации. Нажми «Загрузить на модерации» для проверки.</p>
+        <p className="text-muted-foreground">Нет отзывов на модерации. Нажми «Загрузить на модерации» для проверки.</p>
       )}
 
-      <ul style={{ listStyle: "none", padding: 0 }}>
+      <ul className="list-none p-0">
         {pending.map((item) => (
-          <li
-            key={item.id}
-            style={{
-              border: "1px solid #e5e7eb",
-              borderRadius: 8,
-              padding: 16,
-              marginBottom: 12,
-              background: "#fafafa",
-            }}
-          >
-            <p style={{ margin: "0 0 4px", fontWeight: 600 }}>{item.author}</p>
+          <li key={item.id} className="mb-3 rounded-lg border border-border bg-card p-4">
+            <p className="mb-1 font-semibold">{item.author}</p>
             {item.role ? (
-              <p style={{ margin: "0 0 8px", fontSize: 13, color: "#6b7280" }}>{item.role}</p>
+              <p className="mb-2 text-sm text-muted-foreground">{item.role}</p>
             ) : null}
             {item.rating != null ? (
-              <p style={{ margin: "0 0 8px", fontSize: 13, color: "#d97706" }}>
+              <p className="mb-2 text-sm text-amber-500">
                 Оценка: {item.rating}/5
               </p>
             ) : null}
-            <p
-              style={{
-                margin: "0 0 12px",
-                fontSize: 14,
-                color: "#374151",
-                lineHeight: 1.6,
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
-              }}
-            >
+            <p className="mb-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
               {item.text}
             </p>
-            <p style={{ margin: "0 0 12px", fontSize: 12, color: "#9ca3af" }}>{new Date(item.createdAt).toLocaleString("ru")}</p>
-            <div style={{ display: "flex", gap: 8 }}>
+            <p className="mb-3 text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleString("ru")}</p>
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setApproved(item.id, true)}
                 disabled={actioning === item.id}
-                style={{ padding: "6px 12px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
+                className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {actioning === item.id ? "…" : "Одобрить"}
               </button>
@@ -151,7 +133,7 @@ export default function ModeratePage() {
                 type="button"
                 onClick={() => setApproved(item.id, false)}
                 disabled={actioning === item.id}
-                style={{ padding: "6px 12px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
+                className="rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Отклонить
               </button>

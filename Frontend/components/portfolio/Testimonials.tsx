@@ -176,7 +176,7 @@ export default function Testimonials({ initialTestimonials = [] }: { initialTest
               key={n}
               type="button"
               onClick={() => setFormRating(n)}
-              className="p-1 text-amber-500 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary rounded"
+              className="p-1 text-amber-500 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               aria-label={`${n} stars`}
             >
               <StarIcon filled={n <= formRating} />

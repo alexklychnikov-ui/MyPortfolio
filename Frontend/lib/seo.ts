@@ -1,4 +1,6 @@
 export const siteUrl = "https://portfolio.hayklyvibelexy.ru"
+// Browser chrome color; keep in sync with --color-bg in app/portfolio.css.
+export const brandThemeColor = "#050812"
 
 export const personNameRu = "Клычников Александр"
 export const personNameRuAlt = "Александр Клычников"
